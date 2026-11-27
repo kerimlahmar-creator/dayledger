@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Dayledger · Activity overview</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="shell head">
+        <a class="brand" href="#overview" aria-label="Dayledger home"
+          ><i class="mark" aria-hidden="true"><b></b><b></b><b></b><b></b></i
+          >Dayledger</a
+        >
+        <nav aria-label="Main navigation">
+          <a href="#overview" aria-current="page">Overview</a
+          ><a href="#sources">Sources</a>
+        </nav>
+        <span id="mode">Local server</span>
+      </div>
+    </header>
+    <main class="shell" id="overview">
+      <div class="pageheading">
+        <div>
+          <p class="eyebrow" id="dateline">Personal activity</p>
+          <h1>Activity overview</h1>
+        </div>
+        <label class="period"
+          >Period
+          <select id="period">
+            <option value="today">Today</option>
+            <option value="this week">This week</option>
+            <option value="this month" selected>This month</option>
+            <option value="last month">Last month</option>
+          </select></label
+        >
+      </div>
+      <p id="error" role="alert" hidden></p>
+      <div class="primary">
+        <section class="plot panel">
+          <p class="eyebrow">Time comparison</p>
+          <h2>Gaming &amp; coding</h2>
+          <div class="readings">
+            <div>
+              <span><i class="dot game"></i>Gaming</span
+              ><strong id="gaming">—</strong>
+            </div>
+            <div>
+              <span><i class="dot code"></i>Coding</span
+              ><strong id="coding">—</strong>
+            </div>
+          </div>
+          <figure>
+            <canvas
+              id="chart"
+              role="img"
+              aria-label="Daily gaming and coding hours"
+            ></canvas>
+            <figcaption>
+              <span id="from"></span><span>Hours per day</span
+              ><span id="to"></span>
+            </figcaption>
+          </figure>
+          <details>
+            <summary>Daily values and measurement</summary>
+            <p>
+              Steam time is counted when a playtime increase is observed. Coding
+              uses logged sessions and timed [code] calendar blocks. Overlaps
+              count once.
+            </p>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Gaming (h)</th>
+                    <th>Coding (h)</th>
+                  </tr>
+                </thead>
+                <tbody id="daily"></tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+        <section class="ask panel">
+          <div class="askicon" aria-hidden="true">⌁</div>
+          <p class="eyebrow">Local query</p>
+          <h2>Ask your ledger</h2>
+          <form id="query">
+            <label for="question">Your question</label
+            ><textarea rows="3" id="question" required maxlength="320">
+How many hours did I game vs. code this month?</textarea
+            >
+            <button type="submit">Run query</button>
+          </form>
+          <div id="result" role="status" aria-live="polite">
+            Ask about time, plays or events in the selected period.
+          </div>
+        </section>
+      </div>
+      <section aria-label="Other activity totals" id="metrics"></section>
+      <section class="panel lower">
+        <div class="sectionhead">
+          <h2>Recent activity</h2>
+          <span id="feedcount"></span>
+        </div>
+        <div id="activity"></div>
+      </section>
+      <section class="panel lower" id="sources">
+        <div class="sectionhead">
+          <h2>Data sources</h2>
+          <span>Sync status</span>
+        </div>
+        <div id="connections"></div>
+      </section>
+    </main>
+    <footer class="shell">Dayledger <span>Local activity API</span></footer>
+  </body>
+</html>
