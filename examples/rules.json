@@ -1,0 +1,5 @@
+[
+  {"id":"coding-goal","metric":"coding","condition":"at_least","value":10800,"action":"discord","url_env":"DAYLEDGER_DISCORD_WEBHOOK","message":"Coding goal reached."},
+  {"id":"movement-check","metric":"steps","condition":"inactive_minutes","value":120,"action":"ntfy","url_env":"DAYLEDGER_PHONE_URL","message":"No step update in two hours."},
+  {"id":"reading-streak-ended","metric":"reading","condition":"streak_ended","action":"home-assistant","url_env":"DAYLEDGER_HA_WEBHOOK","message":"Reading streak ended."}
+]

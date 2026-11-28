@@ -1,0 +1,13 @@
+services:
+  dayledger:
+    build: .
+    image: dayledger:0.2.0
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - ledger:/var/lib/dayledger
+    environment:
+      TZ: ${TZ:-UTC}
+    restart: unless-stopped
+volumes:
+  ledger:

@@ -1,4 +1,3 @@
-import json
 import os
 import tempfile
 import time
@@ -6,7 +5,7 @@ import unittest
 from datetime import date
 from unittest.mock import patch
 
-from dayledger import auth, providers
+from dayledger import auth, providers, vault
 from dayledger.service import add_coverage, answer
 from dayledger.store import SCHEMA, UPSERT, database, days_for, seed, summary, timestamp
 
@@ -50,7 +49,7 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(res["period"], "this month")
         self.assertEqual(res["values"]["coding"], {"value": 0.08, "unit": "hours"})
         with self.assertRaises(ValueError):
-            answer(self.db, "How many hours did I code last year?", "today", self.now)
+            answer(self.db, "How many hours did I code while it was raining?", "today", self.now)
         with self.assertRaises(ValueError):
             answer(self.db, "How many hours did I Spotify plays today?", "today", self.now)
 
@@ -160,6 +159,12 @@ class LedgerTests(unittest.TestCase):
         )
 
     def test_oauth_rotation_and_private_storage(self):
+        self.db.close()
+        with patch.object(vault, "_password", "synthetic-test-password"):
+            vault.enable(SCHEMA)
+            self.check_encrypted_rotation()
+
+    def check_encrypted_rotation(self):
         with (
             patch.dict(os.environ, STRAVA_CLIENT_ID="id", STRAVA_CLIENT_SECRET="secret"),
             patch.object(
@@ -174,9 +179,9 @@ class LedgerTests(unittest.TestCase):
         ):
             auth.exchange("strava", {}, {"refresh_token": "old"})
             self.assertEqual(auth.access_token("strava"), "access")
-        path = auth.token_path("strava")
-        self.assertEqual(json.loads(path.read_text())["refresh_token"], "rotated")
-        self.assertEqual(path.stat().st_mode & 0o077, 0)
+        self.assertEqual(auth.tokens("strava")["refresh_token"], "rotated")
+        self.assertFalse(auth.token_path("strava").exists())
+        self.assertNotIn(b"rotated", vault.live_path().read_bytes())
 
     def test_demo_isolation_and_repeatable_history(self):
         with database(demo=True) as demo:

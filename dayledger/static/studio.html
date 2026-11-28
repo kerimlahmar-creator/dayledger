@@ -1,0 +1,344 @@
+<!doctype html>
+<html
+  lang="en"
+  data-color-mode="dark"
+  data-dark-theme="dark"
+  data-light-theme="light"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Dayledger · Life replay</title>
+    <link rel="stylesheet" href="/primer.css" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/studio.css" />
+    <script src="/studio.js" defer></script>
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="/"
+        ><svg aria-hidden="true" class="oct">
+          <use href="/icons.svg#stack"></use></svg
+        >Dayledger</a
+      ><span class="sep">/</span
+      ><span class="instance"
+        ><svg aria-hidden="true" class="oct">
+          <use href="/icons.svg#server"></use></svg
+        >Local workspace</span
+      ><span id="mode" class="Label">Local data</span>
+    </header>
+    <aside class="rail">
+      <nav aria-label="Workspace">
+        <a href="/"
+          ><svg aria-hidden="true" class="oct">
+            <use href="/icons.svg#pulse"></use></svg
+          >Overview</a
+        ><a href="/studio#replay"
+          ><svg aria-hidden="true" class="oct">
+            <use href="/icons.svg#history"></use></svg
+          >Day replay</a
+        ><a href="/studio#insights"
+          ><svg aria-hidden="true" class="oct">
+            <use href="/icons.svg#graph"></use></svg
+          >Patterns</a
+        ><a href="/studio#review"
+          ><svg aria-hidden="true" class="oct">
+            <use href="/icons.svg#calendar"></use></svg
+          >Year in review</a
+        ><a href="/studio#data"
+          ><svg aria-hidden="true" class="oct">
+            <use href="/icons.svg#database"></use></svg
+          >Sources & privacy</a
+        ><a href="/studio#developer"
+          ><svg aria-hidden="true" class="oct">
+            <use href="/icons.svg#terminal"></use></svg
+          >Developer tools</a
+        >
+      </nav>
+      <a class="schema" href="/api/openapi.json"
+        ><svg aria-hidden="true" class="oct">
+          <use href="/icons.svg#code"></use></svg
+        >REST schema</a
+      >
+    </aside>
+    <main class="shell studio">
+      <div class="pageheading">
+        <div><h1 id="title">Life replay</h1></div>
+      </div>
+
+      <p id="failure" role="alert" hidden></p>
+      <section id="replay" class="view">
+        <div class="replayhero">
+          <div class="split">
+            <div>
+              <p class="eyebrow">Replay time</p>
+              <strong id="clock">—</strong>
+            </div>
+            <label>Replay date <input type="date" id="replayDay" /></label>
+          </div>
+          <div class="transport">
+            <button class="btn btn-primary" id="play">Play day</button
+            ><label class="sr" for="scrub">Replay time</label
+            ><input id="scrub" type="range" min="0" max="1439" value="660" />
+          </div>
+          <div id="lanes" class="lanes"></div>
+        </div>
+        <div class="columns">
+          <section class="panel">
+            <div class="sectionhead">
+              <h2>Day timeline</h2>
+              <span id="nEvents"></span>
+            </div>
+            <div id="timeline" class="timeline"></div>
+          </section>
+          <section class="panel">
+            <div class="sectionhead">
+              <h2>Places &amp; photos</h2>
+              <label><input type="checkbox" id="world" /> World view</label>
+            </div>
+            <canvas
+              id="map"
+              aria-label="Offline map of recorded places and photos"
+            ></canvas
+            ><label for="point">Recorded place</label
+            ><select class="form-select" id="point"></select>
+            <div id="photoView"></div>
+            <p class="hint">
+              Pins follow replay time. Map outlines from Natural Earth.
+            </p>
+          </section>
+        </div>
+      </section>
+      <section id="insights" class="view" hidden>
+        <div class="controls">
+          <label
+            >Analysis period
+            <select class="form-select" id="analysisPeriod">
+              <option value="this month">This month</option>
+              <option value="last month">Last month</option>
+              <option value="this year">This year</option>
+            </select></label
+          >
+        </div>
+        <div class="columns">
+          <section class="panel">
+            <h2>Cross-source patterns</h2>
+            <div id="patterns"></div>
+            <p class="hint" id="method"></p>
+          </section>
+          <section class="panel">
+            <h2>Weekly recap</h2>
+            <p class="story" id="weekly"></p>
+            <p class="hint" id="weekDates"></p>
+          </section>
+        </div>
+        <section class="panel">
+          <div class="sectionhead">
+            <h2>Activity heatmap</h2>
+            <label
+              >Activity
+              <select class="form-select" id="heatKind"></select
+            ></label>
+          </div>
+          <div class="heatScroll"><div id="heat"></div></div>
+          <p class="hint" id="heatInfo"></p>
+        </section>
+        <div class="columns">
+          <section class="panel">
+            <h2>Streaks</h2>
+            <div id="streaks"></div>
+          </section>
+          <section class="panel">
+            <h2>Anomaly alerts</h2>
+            <div id="alerts"></div>
+          </section>
+        </div>
+      </section>
+      <section id="review" class="view" hidden>
+        <div class="controls">
+          <label
+            >Review year
+            <input id="year" type="number" min="1970" max="2199" /></label
+          ><button class="btn btn-primary" id="makeReview">
+            Generate review
+          </button>
+        </div>
+        <div class="replayhero">
+          <p class="eyebrow">Year in review</p>
+          <h2 id="reviewHeadline"></h2>
+          <p class="story" id="reviewText"></p>
+          <div id="reviewTotals" class="lanes"></div>
+        </div>
+        <div class="columns">
+          <section class="panel">
+            <h2>Highlights</h2>
+            <div id="highlights"></div>
+          </section>
+          <section class="panel">
+            <h2>Share selected totals</h2>
+            <p class="hint">Choose the totals to include in each file.</p>
+            <div id="shareChoices" class="checks"></div>
+            <div class="links">
+              <a id="downloadReview">Review page</a
+              ><a id="downloadWidget">SVG widget</a
+              ><a id="downloadCompare" download="comparison.json"
+                >Comparison JSON</a
+              >
+            </div>
+            <label
+              >Compare with a friend's JSON
+              <input id="friend" type="file" accept=".json"
+            /></label>
+            <div id="comparison"></div>
+          </section>
+        </div>
+      </section>
+      <section id="data" class="view" hidden>
+        <div class="columns">
+          <section class="panel">
+            <h2>Import a file</h2>
+            <form id="importForm">
+              <label
+                >Connector
+                <select class="form-select" id="format"></select
+              ></label>
+              <p class="hint" id="formatHelp"></p>
+              <label
+                >Export file
+                <input id="importFile" type="file" required /></label
+              ><button class="btn btn-primary">Import locally</button>
+              <p class="hint" id="importResult" role="status"></p>
+            </form>
+          </section>
+          <section class="panel">
+            <h2>Add an entry</h2>
+            <form id="manualForm">
+              <label
+                >Type
+                <select class="form-select" id="entryKind">
+                  <option>note</option>
+                  <option>mood</option>
+                  <option>journal</option>
+                </select></label
+              ><label
+                >Entry
+                <textarea
+                  class="form-control"
+                  id="entryText"
+                  rows="3"
+                  maxlength="2000"
+                  required
+                ></textarea></label
+              ><button class="btn btn-primary">Save entry</button>
+              <p class="hint" id="entryResult" role="status"></p>
+            </form>
+          </section>
+        </div>
+        <section class="panel">
+          <h2>Connector catalog</h2>
+          <div id="market"></div>
+        </section>
+        <section class="panel">
+          <div class="sectionhead">
+            <h2>Source privacy</h2>
+            <span id="vaultState"></span>
+          </div>
+          <p class="hint">
+            Retention removes entries older than the chosen number of days.
+            Forget removes local records and credentials for the source and
+            pauses future imports.
+          </p>
+          <div class="controls">
+            <label
+              >Source
+              <select class="form-select" id="privacySource"></select></label
+            ><label
+              >Keep days
+              <input
+                id="keepDays"
+                type="number"
+                min="1"
+                max="36500"
+                placeholder="Unlimited" /></label
+            ><button class="btn btn-primary" id="saveRetention">
+              Apply retention
+            </button>
+          </div>
+          <details>
+            <summary>Forget this source</summary>
+            <label
+              >Type the source ID to confirm
+              <input id="confirmForget" autocomplete="off" /></label
+            ><button class="btn btn-danger" id="forget">Forget source</button>
+          </details>
+          <p id="privacyResult" role="status" class="hint"></p>
+        </section>
+      </section>
+      <section id="developer" class="view" hidden>
+        <div class="columns">
+          <section class="panel">
+            <h2>SQL console</h2>
+            <form id="sqlForm">
+              <label
+                >Read-only query
+                <textarea
+                  class="form-control"
+                  id="sqlQuery"
+                  rows="4"
+                  spellcheck="false"
+                >
+SELECT source, COUNT(*) AS records FROM ledger GROUP BY source ORDER BY records DESC</textarea
+                ></label
+              ><button class="btn btn-primary">Run SQL</button>
+            </form>
+            <div class="tableScroll" id="sqlResult"></div>
+          </section>
+          <section class="panel">
+            <h2>GraphQL explorer</h2>
+            <form id="gqlForm">
+              <label
+                >Query
+                <textarea
+                  class="form-control"
+                  id="gqlQuery"
+                  rows="4"
+                  spellcheck="false"
+                >
+{ summary(period: "this month") { start end totals } }</textarea
+                ></label
+              ><button class="btn btn-primary">Run GraphQL</button>
+            </form>
+            <pre id="gqlResult"></pre>
+          </section>
+        </div>
+        <section class="panel">
+          <h2>API &amp; exports</h2>
+          <div class="links">
+            <a href="/api/openapi.json">REST schema</a
+            ><a href="/api/music">Music API</a
+            ><a href="/api/export?format=json" download>Export all JSON</a
+            ><a href="/api/export?format=csv" download>Export all CSV</a>
+          </div>
+          <p class="hint">
+            Exports include private activity and photo thumbnails. Use the
+            year-in-review controls to share selected totals.
+          </p>
+          <h3>AI assistant connection</h3>
+          <p class="hint">
+            Use this stdio command from the project directory. Choose the
+            sources the assistant may read.
+          </p>
+          <pre id="mcpCommand"></pre>
+          <h3>Automation rules</h3>
+          <button class="btn btn-primary" id="rulesPreview">
+            Preview matches
+          </button>
+          <pre id="ruleResult"></pre>
+        </section>
+      </section>
+    </main>
+    <footer class="shell">
+      Dayledger <span>Local activity API · 0.2.0</span>
+    </footer>
+  </body>
+</html>

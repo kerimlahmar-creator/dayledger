@@ -1,0 +1,5 @@
+sqlcipher3==0.6.5
+graphql-core==3.2.14
+defusedxml==0.7.1
+ijson==3.4.0.post0
+Pillow>=11.3,<13

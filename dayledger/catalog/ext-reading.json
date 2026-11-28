@@ -1,0 +1,4 @@
+{
+  "id":"ext-reading","name":"Reading journal","description":"Count finished books from a dated reading-log CSV.",
+  "version":1,"format":"csv","kind":"reading","time":"finished_on","title":"book"
+}

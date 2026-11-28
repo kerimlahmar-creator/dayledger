@@ -1,0 +1,12 @@
+services:
+  dayledger:
+    command: ["serve"]
+    ports:
+      - "127.0.0.1:8766:8766"
+    environment:
+      DAYLEDGER_PASSWORD_FILE: /run/secrets/vault_password
+    secrets:
+      - vault_password
+secrets:
+  vault_password:
+    file: ${DAYLEDGER_PASSWORD_FILE:?Set DAYLEDGER_PASSWORD_FILE to your private password file}

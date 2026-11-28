@@ -1,0 +1,8 @@
+**
+!requirements.txt
+!dayledger/
+!dayledger/**
+!tests/
+!tests/**
+**/__pycache__/
+**/*.pyc

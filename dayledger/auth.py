@@ -3,20 +3,22 @@ import hashlib
 import json
 import os
 import secrets
-import tempfile
 import time
 import webbrowser
+from contextlib import closing
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import Request, urlopen
 
+from . import vault
+
 OAUTH = {
     "spotify": (
         "https://accounts.spotify.com/authorize",
         "https://accounts.spotify.com/api/token",
-        "user-read-recently-played",
+        "user-read-recently-played user-read-currently-playing",
     ),
     "strava": (
         "https://www.strava.com/oauth/authorize",
@@ -33,7 +35,7 @@ REDIRECT = "http://127.0.0.1:8766/callback"
 
 
 class ProviderError(Exception):
-    pass
+    retry_after = 0
 
 
 def request_json(url, token=None, form=None, headers=None):
@@ -44,11 +46,19 @@ def request_json(url, token=None, form=None, headers=None):
     data = urlencode(form).encode() if form is not None else None
     try:
         with urlopen(Request(url, data=data, headers=fields), timeout=20) as response:
-            return json.load(response)
+            return None if response.status == 204 else json.load(response)
     except HTTPError as error:
-        raise ProviderError(
+        issue = ProviderError(
             f"Provider returned HTTP {error.code}. Check authorization, access and rate limits."
-        ) from None
+        )
+        issue.status = error.code
+        retry = error.headers.get("Retry-After", "")
+        reset = error.headers.get("X-RateLimit-Reset", "")
+        if retry.isdecimal():
+            issue.retry_after = int(retry)
+        elif error.headers.get("X-RateLimit-Remaining") == "0" and reset.isdecimal():
+            issue.retry_after = max(0, int(reset) - int(time.time()))
+        raise issue from None
     except (URLError, OSError, ValueError):
         raise ProviderError("Provider connection or response failed.") from None
 
@@ -58,11 +68,19 @@ def token_path(source):
 
 
 def tokens(source):
+    if vault.encrypted():
+        with closing(vault.open_database()) as db:
+            row = db.execute(
+                "SELECT value FROM secrets WHERE source=? AND name='oauth'", (source,)
+            ).fetchone()
+            return json.loads(row[0]) if row else {}
     path = token_path(source)
     return json.loads(path.read_text()) if path.exists() else {}
 
 
 def exchange(source, form, previous):
+    if not vault.encrypted():
+        raise ProviderError("Run python -m dayledger vault before saving or rotating credentials.")
     prefix = source.upper()
     client = os.environ[prefix + "_CLIENT_ID"]
     secret = os.environ[prefix + "_CLIENT_SECRET"]
@@ -79,12 +97,13 @@ def exchange(source, form, previous):
             "Authorization did not supply a renewable token. Reconnect this source."
         )
     stored["expires_at"] = time.time() + int(result.get("expires_in", 3600))
-    path = token_path(source)
-    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False, mode="w") as tmp:
-        json.dump(stored, tmp)
-    os.replace(tmp.name, path)
-    return stored["access_token"]
+    if vault.encrypted():
+        with closing(vault.open_database()) as db, db:
+            db.execute(
+                "INSERT OR REPLACE INTO secrets VALUES(?,'oauth',?)", (source, json.dumps(stored))
+            )
+        return stored["access_token"]
+    raise ProviderError("Could not save credentials to the unlocked vault.")
 
 
 def access_token(source):
@@ -101,7 +120,9 @@ def access_token(source):
 def connect(source):
     prefix = source.upper()
     if not all(os.getenv(prefix + k) for k in ("_CLIENT_ID", "_CLIENT_SECRET")):
-        raise ValueError(f"Set {prefix}_CLIENT_ID and {prefix}_CLIENT_SECRET in .env first.")
+        raise ValueError(
+            f"Save {prefix}_CLIENT_ID and {prefix}_CLIENT_SECRET with the credential command first."
+        )
     state = secrets.token_urlsafe(32)
     verifier = secrets.token_urlsafe(48)
     query = {
@@ -143,10 +164,12 @@ def connect(source):
             self.end_headers()
             self.wfile.write(b"Return to the terminal to see the connection result.")
 
-    with HTTPServer(("127.0.0.1", 8766), Callback) as server:
+    bind = "0.0.0.0" if os.environ.get("DAYLEDGER_CONTAINER") == "1" else "127.0.0.1"
+    with HTTPServer((bind, 8766), Callback) as server:
         url = OAUTH[source][0] + "?" + urlencode(query)
         print("Open this authorization URL on the server computer:", url, sep="\n", flush=True)
-        webbrowser.open(url)
+        if bind == "127.0.0.1":
+            webbrowser.open(url)
         deadline = time.monotonic() + 180
         while not result and time.monotonic() < deadline:
             server.timeout = max(0, deadline - time.monotonic())

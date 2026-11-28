@@ -1,26 +1,66 @@
 <!doctype html>
-<html lang="en">
+<html
+  lang="en"
+  data-color-mode="dark"
+  data-dark-theme="dark"
+  data-light-theme="light"
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Dayledger · Activity overview</title>
+    <link rel="stylesheet" href="/primer.css" />
     <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/studio.css" />
     <script src="/app.js" defer></script>
   </head>
   <body>
-    <header>
-      <div class="shell head">
-        <a class="brand" href="#overview" aria-label="Dayledger home"
-          ><i class="mark" aria-hidden="true"><b></b><b></b><b></b><b></b></i
-          >Dayledger</a
-        >
-        <nav aria-label="Main navigation">
-          <a href="#overview" aria-current="page">Overview</a
-          ><a href="#sources">Sources</a>
-        </nav>
-        <span id="mode">Local server</span>
-      </div>
+    <header class="top">
+      <a class="brand" href="/"
+        ><svg aria-hidden="true" class="oct">
+          <use href="/icons.svg#stack"></use></svg
+        >Dayledger</a
+      ><span class="sep">/</span
+      ><span class="instance"
+        ><svg aria-hidden="true" class="oct">
+          <use href="/icons.svg#server"></use></svg
+        >Local workspace</span
+      ><span id="mode" class="Label">Local data</span>
     </header>
+    <aside class="rail">
+      <nav aria-label="Workspace">
+        <a href="/" aria-current="page"
+          ><svg aria-hidden="true" class="oct">
+            <use href="/icons.svg#pulse"></use></svg
+          >Overview</a
+        ><a href="/studio#replay"
+          ><svg aria-hidden="true" class="oct">
+            <use href="/icons.svg#history"></use></svg
+          >Day replay</a
+        ><a href="/studio#insights"
+          ><svg aria-hidden="true" class="oct">
+            <use href="/icons.svg#graph"></use></svg
+          >Patterns</a
+        ><a href="/studio#review"
+          ><svg aria-hidden="true" class="oct">
+            <use href="/icons.svg#calendar"></use></svg
+          >Year in review</a
+        ><a href="/studio#data"
+          ><svg aria-hidden="true" class="oct">
+            <use href="/icons.svg#database"></use></svg
+          >Sources & privacy</a
+        ><a href="/studio#developer"
+          ><svg aria-hidden="true" class="oct">
+            <use href="/icons.svg#terminal"></use></svg
+          >Developer tools</a
+        >
+      </nav>
+      <a class="schema" href="/api/openapi.json"
+        ><svg aria-hidden="true" class="oct">
+          <use href="/icons.svg#code"></use></svg
+        >REST schema</a
+      >
+    </aside>
     <main class="shell" id="overview">
       <div class="pageheading">
         <div>
@@ -29,18 +69,22 @@
         </div>
         <label class="period"
           >Period
-          <select id="period">
+          <select class="form-select" id="period">
             <option value="today">Today</option>
             <option value="this week">This week</option>
             <option value="this month" selected>This month</option>
             <option value="last month">Last month</option>
+            <option value="this year">This year</option>
           </select></label
         >
       </div>
       <p id="error" role="alert" hidden></p>
+      <div class="todayStrip" id="todayStrip" aria-label="Today"></div>
       <div class="primary">
         <section class="plot panel">
-          <p class="eyebrow">Time comparison</p>
+          <a id="summaryEndpoint" class="endpoint" href="/api/summary"
+            >GET /api/summary</a
+          >
           <h2>Gaming &amp; coding</h2>
           <div class="readings">
             <div>
@@ -85,15 +129,27 @@
           </details>
         </section>
         <section class="ask panel">
-          <div class="askicon" aria-hidden="true">⌁</div>
-          <p class="eyebrow">Local query</p>
-          <h2>Ask your ledger</h2>
+          <a
+            id="queryEndpoint"
+            class="endpoint"
+            href="/api/query?q=Compare+gaming+and+coding"
+            >GET /api/query</a
+          >
+          <h2>Query console</h2>
           <form id="query">
             <label for="question">Your question</label
-            ><textarea rows="3" id="question" required maxlength="320">
+            ><textarea
+              class="form-control"
+              rows="3"
+              id="question"
+              required
+              maxlength="320"
+            >
 How many hours did I game vs. code this month?</textarea
             >
-            <button type="submit">Run query</button>
+            <label class="model-choice" id="modelChoice" hidden
+              ><input id="useModel" type="checkbox" /> Ask local AI</label
+            ><button class="btn btn-primary" type="submit">Run query</button>
           </form>
           <div id="result" role="status" aria-live="polite">
             Ask about time, plays or events in the selected period.
@@ -114,6 +170,9 @@ How many hours did I game vs. code this month?</textarea
           <span>Sync status</span>
         </div>
         <div id="connections"></div>
+        <div class="links">
+          <a href="/studio#data">Import activity and manage sources</a>
+        </div>
       </section>
     </main>
     <footer class="shell">Dayledger <span>Local activity API</span></footer>

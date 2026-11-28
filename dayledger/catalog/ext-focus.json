@@ -1,0 +1,4 @@
+{
+  "id":"ext-focus","name":"Focus sessions","description":"Import completed focus sessions with a project, start time and duration.",
+  "version":1,"format":"csv","kind":"coding","time":"started_at","title":"project","seconds":"seconds"
+}
