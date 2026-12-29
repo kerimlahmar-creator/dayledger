@@ -129,6 +129,24 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(sum(r["has_photo"] for r in points), 1)
         self.assertNotIn("q=secret", str(analytics.events(self.db, since=self.day, until=self.day)))
 
+    def test_storygraph_only_dated_finishes_survive_reimport(self):
+        csv = (BASE / "examples/storygraph.csv").read_bytes()
+        for _ in range(2):
+            result = self.load("storygraph", "export.csv", csv)
+            self.assertEqual(result["processed"], {"storygraph": 2})
+            csv = csv.replace(b"2026/11/12", b"2026-11-12")
+            csv = csv.replace(b"demo-2,read,\n", b"demo-2,read\n")
+        rows = self.db.execute(
+            "SELECT kind, title, ts, data FROM ledger WHERE source='storygraph'"
+        ).fetchall()
+        self.assertEqual(len(rows), 2)
+        authors = {json.loads(r["data"])["author"] for r in rows}
+        self.assertEqual(authors, {"A. Example", "F. Example"})
+        for row in rows:
+            self.assertEqual(
+                (row["kind"], row["title"], row["ts"]), ("reading", "The River, Again", self.start)
+            )
+
     def test_media_health_terminal_computer_and_bank_formats(self):
         rows = [
             (

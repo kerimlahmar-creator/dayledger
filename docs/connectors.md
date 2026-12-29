@@ -23,6 +23,7 @@ Use **Sources & privacy** for files up to 24 MiB. Larger files can go through th
 
 ```sh
 python -m dayledger import apple-health /path/to/export.zip
+python -m dayledger import storygraph /path/to/storygraph.csv
 python -m dayledger watch goodreads /path/to/library_export.csv
 python -m dayledger catalog --demo
 ```
@@ -35,6 +36,7 @@ python -m dayledger catalog --demo
 | `photos` | JPEG with GPS coordinates and EXIF capture time. Stores a downscaled thumbnail and a dated map pin. |
 | `activitywatch`, `terminal` | ActivityWatch bucket JSON or timestamped Bash/extended zsh history. Browser imports store hostnames. Terminal imports retain executable names and discard arguments. |
 | `letterboxd`, `goodreads` | Letterboxd diary CSV or Goodreads library export CSV with a read date. |
+| `storygraph` | [StoryGraph CSV](../examples/storygraph.csv). Imports `Title` as a reading event only when `Read Status` is `read` and `Last Date Read` is a full date (`YYYY/MM/DD` or `YYYY-MM-DD`). Skips blank or partial dates. Uses `Authors` when present and distinguishes editions by `ISBN/UID` (or author), title and completion date. Reimporting the same finish does not duplicate it. |
 | `podcasts`, `discord` | Spotify podcast listening-history JSON or Discord presence JSON/JSONL with a timestamp and game/activity name. |
 | `bank` | CSV with `date,description,amount` plus optional transaction `id` and `currency`. Use ISO dates and signed decimal amounts. |
 | `events` | Full Dayledger JSON/CSV activity export, including source IDs and compatible thumbnail data. |

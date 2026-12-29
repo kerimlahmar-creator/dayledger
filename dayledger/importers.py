@@ -22,6 +22,7 @@ FORMATS = {
     "oura": "Oura v2 sleep or daily activity JSON",
     "letterboxd": "Letterboxd diary.csv",
     "goodreads": "Goodreads library export CSV",
+    "storygraph": "StoryGraph library export CSV",
     "bank": "Bank CSV with date, description, amount and optional currency or id",
     "terminal": "Extended zsh history or timestamped bash history",
     "activitywatch": "ActivityWatch bucket JSON (VS Code, app usage, browser)",
@@ -343,7 +344,7 @@ def other(w, fmt, path, stream):
             if re.fullmatch(r"[a-zA-Z0-9._+-]{1,48}", name):
                 w.put("terminal", "terminal", name, ts, duration)
         return
-    if fmt in ("letterboxd", "goodreads", "bank"):
+    if fmt in ("letterboxd", "goodreads", "storygraph", "bank"):
         counts = Counter()
         for row in text_rows(stream):
             if fmt == "letterboxd":
@@ -355,6 +356,21 @@ def other(w, fmt, path, stream):
                         row.get("Watched Date") or row["Date"],
                         data={"year": row.get("Year", "")},
                     )
+            elif fmt == "storygraph":
+                if (row["Read Status"] or "").strip().lower() != "read":
+                    continue
+                finished = (row["Last Date Read"] or "").strip().replace("/", "-")
+                if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", finished):
+                    continue
+                author = row.get("Authors", "")
+                w.put(
+                    fmt,
+                    "reading",
+                    row["Title"],
+                    finished,
+                    data={"author": author},
+                    key=stable_id(row.get("ISBN/UID") or author, row["Title"], finished),
+                )
             elif fmt == "goodreads":
                 if row["Date Read"]:
                     w.put(
